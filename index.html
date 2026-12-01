@@ -2888,34 +2888,6 @@ html[data-view="mobile"] .au-time { font-size: 1.4rem; }
                                 </div>
                             </div>
 
-                            <!-- Monitoring 3: Working Permit menunggu approval -->
-                            <div class="k3-card" id="k3StaticCard-m3">
-                                <div class="k3-card-head theme-safety">
-                                    <div class="k3-icon-badge">
-                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-                                        </svg>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <h2 class="k3-font font-bold text-base leading-tight truncate">MONITORING 3</h2>
-                                        <p class="text-white/80 text-xs mt-0.5 k3-mono">WORKING PERMIT // WAITING APPROVAL</p>
-                                    </div>
-                                    <span id="k3wpCount" class="flex-shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 text-white">0</span>
-                                    <button type="button" onclick="shareK3WpWA()" title="Bagikan rekap ke WhatsApp" class="flex-shrink-0 flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 transition-colors">
-                                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 01-2.4-1.5 9 9 0 01-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.3-.5v-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.5-.4zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2z"/></svg>
-                                        WA
-                                    </button>
-                                </div>
-                                <div class="px-5 pt-4 pb-2 flex flex-wrap items-center gap-2 text-[11px] k3-mono">
-                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200">2025 – 2026</span>
-                                    <span class="text-slate-400">WP yang melibatkan akun Frans Juan Ady Mbeo dan belum selesai</span>
-                                </div>
-                                <div class="px-5 pb-4">
-                                    <div id="k3wpList" style="max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:6px;"></div>
-                                    <p class="text-[10.5px] text-slate-500 mt-3 leading-snug">Data per 2 November 2026, diambil dari Inspekta HSSE. Angka pada badge = jumlah WP. Kolom kanan = tahap yang masih menunggu.</p>
-                                </div>
-                            </div>
-
                             <!-- Tombol Tambah Dashboard -->
                             <button type="button" id="k3AddCardBtn" onclick="openAddK3Modal()" class="k3-add-card">
                                 <div class="w-14 h-14 rounded-full bg-cyan-500/10 shadow-md border border-cyan-400/40 flex items-center justify-center">
@@ -9794,7 +9766,6 @@ window.SMPC = {"unit":"PT Paiton Operation Maintenance Indonesia","lokasi":"Desa
 </script>
 <!-- K3-MON3 -->
 <script>
-window.K3_WP_WAITING = [["0084/41600902/III/2026","2026-03-18","PEKERJAAN PEMELIHARAAN P0 PLTS PAPAGARANG",[["Mgmt Rep","Aji Dwi Satria"]]]];
 
 /* ===== Monitoring 1: kendali suara ===== */
 let k3Mon1Sound = false;
@@ -9820,74 +9791,6 @@ function toggleMon1Sound() {
     }
 }
 
-/* ===== Monitoring 3: bagikan ke WhatsApp ===== */
-function buildK3WpWaText() {
-    const rows = window.K3_WP_WAITING || [];
-    const short = function (no) {
-        const p = String(no).split('/');
-        return p.length >= 4 ? p[0] + '/' + p[2] + '/' + p[3] : no;
-    };
-    const groups = {};
-    rows.forEach(function (r) {
-        (r[3] || []).forEach(function (x) {
-            const key = x[0] + '|' + x[1];
-            (groups[key] = groups[key] || []).push(short(r[0]));
-        });
-    });
-    const lines = ['*WP MENUNGGU APPROVAL — ULPL ENDE*',
-                   'Data per 2 November 2026 · total ' + rows.length + ' WP', ''];
-    Object.keys(groups).sort(function (a, b) { return groups[b].length - groups[a].length; })
-        .forEach(function (k) {
-            const role = k.split('|')[0], name = k.split('|')[1], list = groups[k];
-            lines.push('*Menunggu ' + role + ' (' + name + ') — ' + list.length + ' WP*');
-            lines.push(list.join(', '));
-            lines.push('');
-        });
-    lines.push('Detail: gesitulplende.com → K3L & KAM → Keselamatan, Kesehatan, Kerja');
-    return lines.join('\n');
-}
-
-function shareK3WpWA() {
-    const text = buildK3WpWaText();
-    try { navigator.clipboard.writeText(text); } catch (e) {}
-    const url = 'https://wa.me/?text=' + encodeURIComponent(text);
-    const w = window.open(url, '_blank', 'noopener');
-    if (!w) alert('Popup diblokir. Teks rekap sudah disalin ke clipboard — tempel manual di grup WhatsApp.');
-}
-
-/* ===== Monitoring 3: daftar WP menunggu + nama PIC yang belum approve ===== */
-function renderK3WpWaiting() {
-    const box = document.getElementById('k3wpList');
-    if (!box || !window.K3_WP_WAITING) return;
-    const rows = window.K3_WP_WAITING;
-    const badge = document.getElementById('k3wpCount');
-    if (badge) badge.textContent = rows.length;
-
-    box.innerHTML = rows.map(function (r) {
-        const no = r[0] || '', tgl = r[1] || '', kerja = r[2] || '', pend = r[3] || [];
-        const chips = pend.map(function (p) {
-            return '<span style="display:inline-flex;align-items:baseline;gap:5px;padding:2px 8px;border-radius:6px;' +
-                'background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);font-size:10.5px;color:#cbd5e1">' +
-                '<b style="color:#fbbf24;font-weight:800">' + p[0] + '</b>' +
-                '<span style="color:#94a3b8">·</span>' +
-                '<span>' + p[1] + '</span></span>';
-        }).join('');
-        return '<div style="border:1px solid rgba(148,163,184,.22);border-radius:10px;padding:9px 11px;background:rgba(15,23,42,.55)">' +
-            '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">' +
-            '<span class="k3-mono" style="font-size:11px;font-weight:800;color:#7dd3fc">' + no + '</span>' +
-            '<span class="k3-mono" style="font-size:10.5px;color:#64748b">' + tgl + '</span>' +
-            '</div>' +
-            '<div style="font-size:12px;color:#dbe6f8;margin-top:3px;line-height:1.4">' + kerja + '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + chips + '</div>' +
-            '</div>';
-    }).join('');
-}
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderK3WpWaiting);
-} else {
-    renderK3WpWaiting();
-}
 </script>
 </body>
 </html>
